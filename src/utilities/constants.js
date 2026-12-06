@@ -4,6 +4,12 @@
 export const QUERY_CHAR_MIN = 1;
 export const AUTOCOMPLETE_DEBOUNCE_MS = 100;
 
+// How inflection-table forms are compared with the search text for highlighting
+export const SEARCH_MATCH_MODE = Object.freeze({
+    EXACT: "exact",
+    SUFFIX: "suffix",
+});
+
 // ------- LEXICAL TERMS ------ //
 export const POS = Object.freeze({
     ADJECTIVE: "ADJECTIVE",

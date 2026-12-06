@@ -1,4 +1,4 @@
-import { getSearchInput } from "@detail/detail-context.js";
+import { getSearchInput, getSearchMatchMode } from "@detail/detail-context.js";
 import { highlightMatch, matchesInflection } from "@detail/utilities.js";
 import { CSS_CLASSES } from "@utilities";
 import { buildConjugationViewModel } from "./build-conjugation-view-model.js";
@@ -78,8 +78,9 @@ function appendFormRows(tbody, left, right, searchInput) {
 // Renders a single form cell, highlighting it when it matches the search input.
 function appendFormCell(formRow, form, searchInput) {
     const cell = formRow.insertCell();
-    if (matchesInflection(form, searchInput)) {
-        cell.append(highlightMatch(form));
+    const matchMode = getSearchMatchMode();
+    if (matchesInflection(form, searchInput, matchMode)) {
+        cell.append(highlightMatch(form, searchInput, matchMode));
     } else {
         cell.textContent = form;
     }

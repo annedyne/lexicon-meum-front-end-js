@@ -2,7 +2,7 @@ import { renderTabs } from "./tabs/render-tabs.js";
 import { TABS } from "./tabs/tab-registry.js";
 import { findSearchMatchesByTab } from "./find-search-matches-in-tabs.js";
 import { resolveInitialTab } from "./resolve-initial-tab.js";
-import { getSearchInput, setActiveTabVoice, setActiveTabGender } from "@detail-core";
+import { getSearchInput, getSearchMatchMode, setActiveTabVoice, setActiveTabGender } from "@detail-core";
 
 /**
  * @typedef {Object} TabSupport
@@ -18,7 +18,7 @@ import { getSearchInput, setActiveTabVoice, setActiveTabGender } from "@detail-c
  */
 export function initializeInflectionTabs(inflectionTableData) {
     // Select the tab containing the search match before rendering
-    const matches = findSearchMatchesByTab(inflectionTableData, getSearchInput());
+    const matches = findSearchMatchesByTab(inflectionTableData, getSearchInput(), getSearchMatchMode());
     const { voice, gender } = resolveInitialTab(matches);
     setActiveTabVoice(voice);
     setActiveTabGender(gender);
