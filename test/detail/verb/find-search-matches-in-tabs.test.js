@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { findSearchMatchesByTab } from "@detail/verb/find-search-matches-in-tabs.js";
 import { TAB_KEY } from "@detail/verb/tabs/tab-keys.js";
+import { SEARCH_MATCH_MODE } from "@utilities/constants.js";
 
 // Minimal verb inflection table covering active, passive, and participle forms.
 const inflectionTable = {
@@ -68,6 +69,13 @@ describe("findSearchMatchesByTab", () => {
 
     it("returns all-false when nothing matches", () => {
         const matches = findSearchMatchesByTab(inflectionTable, "zzz");
+        expect(matches.voices[TAB_KEY.ACTIVE]).toBe(false);
+        expect(matches.voices[TAB_KEY.PARTICIPLE]).toBe(false);
+    });
+
+    it("flags tabs containing a form that ends with the term in suffix mode", () => {
+        const matches = findSearchMatchesByTab(inflectionTable, "tur", SEARCH_MATCH_MODE.SUFFIX);
+        expect(matches.voices[TAB_KEY.PASSIVE]).toBe(true);
         expect(matches.voices[TAB_KEY.ACTIVE]).toBe(false);
         expect(matches.voices[TAB_KEY.PARTICIPLE]).toBe(false);
     });

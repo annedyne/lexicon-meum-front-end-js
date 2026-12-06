@@ -103,7 +103,9 @@ wordLookupInput.addEventListener("input", async () => {
         // Clear while loading
         wordSuggestionsBox.replaceChildren();
 
-        const result = await handleWordLookup(normalizedQuery, fetchWordSuggestions, isSuffixSearch.checked);
+        // Capture once so the lookup and the detail highlighting agree even if the checkbox changes mid-request
+        const suffixSearch = isSuffixSearch.checked;
+        const result = await handleWordLookup(normalizedQuery, fetchWordSuggestions, suffixSearch);
 
         // Ignore stale responses
         if (requestId !== currentRequestId) {
@@ -116,7 +118,7 @@ wordLookupInput.addEventListener("input", async () => {
                 hideSuggestions();
                 return;
             }
-            buildWordSuggestionBox(result.data, searchWord);
+            buildWordSuggestionBox(result.data, searchWord, suffixSearch ? normalizedQuery : undefined);
             wordLookupInput.setAttribute("aria-expanded", "true");
         } else {
             hideSuggestions();
@@ -178,12 +180,18 @@ document.addEventListener("click", (event) => {
  * Builds the word suggestions dropdown based on the provided data.
  * @param rawSuggestions
  * @param searchInput
+ * @param suffix - the word-ending search text, or undefined for a prefix search
  */
-function buildWordSuggestionBox(rawSuggestions, searchInput) {
+function buildWordSuggestionBox(rawSuggestions, searchInput, suffix) {
     const suggestionItems = transformWordSuggestionData(rawSuggestions);
     const preparedItems = prepareSuggestionItems(suggestionItems, searchInput);
 
-    renderWordSuggestionBox(preparedItems, wordSuggestionsBox, handleLoadWordDetail);
+    // In a suffix search the detail view highlights every form ending with the suffix.
+    const loadWordDetail = suffix
+        ? (word, lexemeId) => handleLoadWordDetail(word, lexemeId, suffix)
+        : handleLoadWordDetail;
+
+    renderWordSuggestionBox(preparedItems, wordSuggestionsBox, loadWordDetail);
 }
 
 /**

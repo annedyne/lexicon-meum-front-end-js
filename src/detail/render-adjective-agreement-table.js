@@ -1,5 +1,5 @@
 import { matchesInflection, formatCaseNameForTableRowHeader, highlightMatch } from "./utilities.js";
-import { getSearchInput } from "./detail-context";
+import { getSearchInput, getSearchMatchMode } from "./detail-context";
 import { capitalize, CSS_CLASSES } from "@utilities";
 
 const GENDER_ABBR = { MASCULINE: "m", FEMININE: "f", NEUTER: "n" };
@@ -80,6 +80,7 @@ function formatGenderLabel(genders) {
 
 function addCaseRows(agreements, cases, numberLabel) {
     const searchInput = getSearchInput();
+    const matchMode = getSearchMatchMode();
 
     const frag = document.createDocumentFragment();
 
@@ -96,8 +97,8 @@ function addCaseRows(agreements, cases, numberLabel) {
 
             const inflection = inflections[numberLabel]?.[gramCase] ?? "";
 
-            if (matchesInflection(inflection, searchInput)) {
-                td.append(highlightMatch(inflection));
+            if (matchesInflection(inflection, searchInput, matchMode)) {
+                td.append(highlightMatch(inflection, searchInput, matchMode));
             } else {
                 td.textContent = inflection;
             }

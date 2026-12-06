@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { matchesInflection } from "@detail/utilities.js";
+import { matchesInflection, highlightMatch } from "@detail/utilities.js";
+import { SEARCH_MATCH_MODE } from "@utilities/constants.js";
 
 describe("matchesInflection", () => {
     it("should return true when inflection matches search input exactly", () => {
@@ -76,5 +77,69 @@ describe("matchesInflection", () => {
 
     it("should return false when search term is a partial word within a multi-word inflection", () => {
         expect(matchesInflection("amatus sum", "amat")).toBe(false);
+    });
+});
+
+describe("matchesInflection in suffix mode", () => {
+    it("matches a form that ends with the search text", () => {
+        expect(matchesInflection("acerbius", "ius", SEARCH_MATCH_MODE.SUFFIX)).toBe(true);
+    });
+
+    it("does not match a form that only contains the search text", () => {
+        expect(matchesInflection("iussum", "ius", SEARCH_MATCH_MODE.SUFFIX)).toBe(false);
+    });
+
+    it("ignores macrons and case", () => {
+        expect(matchesInflection("AMĀBIS", "abis", SEARCH_MATCH_MODE.SUFFIX)).toBe(true);
+    });
+
+    it("matches a word within a multi-word inflection", () => {
+        expect(matchesInflection("amatus sum", "tus", SEARCH_MATCH_MODE.SUFFIX)).toBe(true);
+    });
+});
+
+// Wraps a highlightMatch result in a cell so its markup can be inspected.
+function render(node) {
+    const cell = document.createElement("td");
+    cell.append(node);
+    return cell;
+}
+
+describe("highlightMatch", () => {
+    it("marks the whole form in exact mode", () => {
+        const cell = render(highlightMatch("acerbius", "acerbius"));
+        expect(cell.innerHTML).toBe('<mark class="case-span search-match">acerbius</mark>');
+    });
+
+    it("marks only the matched ending in suffix mode", () => {
+        const cell = render(highlightMatch("acerbius", "ius", SEARCH_MATCH_MODE.SUFFIX));
+        expect(cell.textContent).toBe("acerbius");
+        expect(cell.querySelector("mark.search-match").textContent).toBe("ius");
+    });
+
+    it("keeps macrons inside the marked ending", () => {
+        const cell = render(highlightMatch("amābis", "abis", SEARCH_MATCH_MODE.SUFFIX));
+        expect(cell.textContent).toBe("amābis");
+        expect(cell.querySelector("mark.search-match").textContent).toBe("ābis");
+    });
+
+    it("handles decomposed macrons in suffix mode", () => {
+        const decomposed = "ama\u0304bis";
+        const cell = render(highlightMatch(decomposed, "abis", SEARCH_MATCH_MODE.SUFFIX));
+        expect(cell.textContent).toBe(decomposed);
+        expect(cell.querySelector("mark.search-match").textContent).toBe("a\u0304bis");
+    });
+
+    it("marks the ending of only the matching word in a multi-word inflection", () => {
+        const cell = render(highlightMatch("amatus sum", "tus", SEARCH_MATCH_MODE.SUFFIX));
+        expect(cell.textContent).toBe("amatus sum");
+        const marks = cell.querySelectorAll("mark.search-match");
+        expect(marks).toHaveLength(1);
+        expect(marks[0].textContent).toBe("tus");
+    });
+
+    it("marks the whole form when it equals the search text in suffix mode", () => {
+        const cell = render(highlightMatch("ius", "ius", SEARCH_MATCH_MODE.SUFFIX));
+        expect(cell.innerHTML).toBe('<mark class="case-span search-match">ius</mark>');
     });
 });

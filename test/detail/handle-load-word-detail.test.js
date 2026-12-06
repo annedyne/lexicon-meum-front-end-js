@@ -14,6 +14,8 @@ import { renderWordDetail } from "@detail/render-word-detail.js";
 
 // Import the SUT directly to avoid barrel side effects
 import { handleLoadWordDetail } from "@detail/handle-load-word-detail.js";
+import { getSearchInput, getSearchMatchMode } from "@detail/detail-context.js";
+import { SEARCH_MATCH_MODE } from "@utilities/constants.js";
 
 describe("handleLoadWordDetail", () => {
     beforeEach(() => {
@@ -48,5 +50,24 @@ describe("handleLoadWordDetail", () => {
             "There was a problem displaying details for test.",
         );
         expect(renderWordDetail).not.toHaveBeenCalled();
+    });
+
+    it("sets an exact-match search context from the selected form", async () => {
+        fetchWordDetailData.mockResolvedValueOnce({});
+
+        await handleLoadWordDetail("acerbius", 123);
+
+        expect(getSearchInput()).toBe("acerbius");
+        expect(getSearchMatchMode()).toBe(SEARCH_MATCH_MODE.EXACT);
+    });
+
+    it("sets a suffix-match search context when a suffix is given", async () => {
+        fetchWordDetailData.mockResolvedValueOnce({});
+
+        await handleLoadWordDetail("acerbus", 123, "ius");
+
+        expect(fetchWordDetailData).toHaveBeenCalledWith("acerbus", 123);
+        expect(getSearchInput()).toBe("ius");
+        expect(getSearchMatchMode()).toBe(SEARCH_MATCH_MODE.SUFFIX);
     });
 });

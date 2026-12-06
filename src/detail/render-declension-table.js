@@ -1,4 +1,4 @@
-import { getSearchInput } from "./detail-context";
+import { getSearchInput, getSearchMatchMode } from "./detail-context";
 import { formatCaseNameForTableRowHeader, highlightMatch, matchesInflection } from "./utilities.js";
 import { CSS_CLASSES } from "@utilities";
 
@@ -79,10 +79,11 @@ export function renderDeclensionRow(caseName, tableData) {
     const singularCell = document.createElement("td");
 
     const searchInput = getSearchInput();
+    const matchMode = getSearchMatchMode();
 
     // Highlight if matches search input
-    if (matchesInflection(singularValue, searchInput)) {
-        singularCell.append(highlightMatch(singularValue));
+    if (matchesInflection(singularValue, searchInput, matchMode)) {
+        singularCell.append(highlightMatch(singularValue, searchInput, matchMode));
     } else {
         singularCell.textContent = singularValue;
     }
@@ -92,8 +93,8 @@ export function renderDeclensionRow(caseName, tableData) {
     const pluralCell = document.createElement("td");
 
     // Highlight if matches search input
-    if (matchesInflection(pluralValue, searchInput)) {
-        pluralCell.append(highlightMatch(pluralValue));
+    if (matchesInflection(pluralValue, searchInput, matchMode)) {
+        pluralCell.append(highlightMatch(pluralValue, searchInput, matchMode));
     } else {
         pluralCell.textContent = pluralValue;
     }

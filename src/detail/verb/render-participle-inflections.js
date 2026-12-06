@@ -20,7 +20,13 @@
  */
 
 import { renderDeclensionRow } from "@detail/render-declension-table.js";
-import { formatCaseNameForTableRowHeader, getSearchInput, highlightMatch, matchesInflection } from "@detail-core";
+import {
+    formatCaseNameForTableRowHeader,
+    getSearchInput,
+    getSearchMatchMode,
+    highlightMatch,
+    matchesInflection,
+} from "@detail-core";
 import { CSS_CLASSES } from "@utilities";
 
 const GERUND = "gerund";
@@ -174,8 +180,10 @@ function buildVerbalNounCell(value) {
     const cell = document.createElement("td");
     const form = value || "";
 
-    if (matchesInflection(form, getSearchInput())) {
-        cell.append(highlightMatch(form));
+    const searchInput = getSearchInput();
+    const matchMode = getSearchMatchMode();
+    if (matchesInflection(form, searchInput, matchMode)) {
+        cell.append(highlightMatch(form, searchInput, matchMode));
     } else {
         cell.textContent = form;
     }
