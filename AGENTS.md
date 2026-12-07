@@ -98,6 +98,6 @@ imports from the three feature modules below via path aliases.
 Spring Boot backend (separate repo: `github.com/annedyne/lexiconmeum`). Default dev URL: `http://localhost:8085/api/v1`.
 Endpoints consumed:
 
-- `GET /lexemes/autocomplete/prefix?prefix=<string>`
-- `GET /lexemes/autocomplete/suffix?suffix=<string>`
+- `GET /lexemes/autocomplete/rollup/prefix?prefix=<string>` (one suggestion per lexeme)
+- `GET /lexemes/autocomplete/rollup/suffix?suffix=<string>` (one suggestion per lexeme)
 - `GET /lexemes/{id}/detail`
