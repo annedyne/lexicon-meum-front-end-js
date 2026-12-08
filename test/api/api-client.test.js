@@ -25,6 +25,22 @@ describe("fetchWordDetailData", () => {
 });
 
 describe("fetchWordSuggestions", () => {
+    it("requests the rollup prefix endpoint for a prefix search", async () => {
+        mockFetchOnce({ ok: true, status: 200, json: [] });
+        await fetchWordSuggestions("am", false);
+        expect(globalThis.fetch).toHaveBeenCalledWith(
+            expect.stringMatching(/\/lexemes\/autocomplete\/rollup\/prefix\?prefix=am$/),
+        );
+    });
+
+    it("requests the rollup suffix endpoint for a suffix search", async () => {
+        mockFetchOnce({ ok: true, status: 200, json: [] });
+        await fetchWordSuggestions("is", true);
+        expect(globalThis.fetch).toHaveBeenCalledWith(
+            expect.stringMatching(/\/lexemes\/autocomplete\/rollup\/suffix\?suffix=is$/),
+        );
+    });
+
     it("should throw an error if response is not ok", async () => {
         mockFetchOnce({ ok: false, status: 400, statusText: "Not Found" });
         await expect(fetchWordSuggestions("query", false)).rejects.toThrow("HTTP Status: 400");

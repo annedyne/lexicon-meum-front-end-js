@@ -25,7 +25,9 @@ if (!word) {
     process.exit(1);
 }
 
-const suggestionsRes = await fetch(`${apiBaseUrl}/lexemes/autocomplete/prefix?prefix=${encodeURIComponent(word)}`);
+const suggestionsRes = await fetch(
+    `${apiBaseUrl}/lexemes/autocomplete/rollup/prefix?prefix=${encodeURIComponent(word)}`,
+);
 const suggestions = await suggestionsRes.json();
 const match = suggestions.find((s) => s.word === word && (!partOfSpeech || s.partOfSpeech === partOfSpeech));
 
@@ -47,7 +49,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 
 await page.route(
-    (url) => url.pathname.includes("/autocomplete/prefix"),
+    (url) => url.pathname.includes("/autocomplete/rollup/prefix"),
     (route) => route.fulfill({ json: [match] }),
 );
 await page.route(
