@@ -8,12 +8,11 @@
  * and sorted for display priority.
  */
 export function prepareSuggestionItems(suggestionItems, searchInput) {
-    const rolledUp = rollUpMatchesToLexemes(suggestionItems, searchInput);
-
-    rolledUp.sort((a, b) => a.display.localeCompare(b.display));
+    // The backend already returns one suggestion per lexeme.
+    const sorted = suggestionItems.toSorted((a, b) => a.display.localeCompare(b.display));
 
     // Enrich with highlighting metadata
-    const enriched = rolledUp.map((item) => {
+    const enriched = sorted.map((item) => {
         const inputMatchesParent =
             item.suggestionParent.localeCompare(searchInput, undefined, { sensitivity: "base" }) === 0;
         const inputMatchesWord = item.word.localeCompare(searchInput, undefined, { sensitivity: "base" }) === 0;
@@ -48,25 +47,4 @@ export function prepareSuggestionItems(suggestionItems, searchInput) {
     });
 
     return enriched;
-}
-
-/**
- * Aggregates matches by lexeme IDs from the provided suggestion items while ensuring
- * no duplicates are added, unless an exact match with the search input exists.
- *
- * @param {Array} suggestionItems - The list of suggestion items to filter, each containing lexemeId and word.
- * @param {string} searchInput - The search string used to ensure exact matches are preserved.
- * @return {Array} Filtered array of suggestion items, rolled up by unique lexeme IDs.
- */
-function rollUpMatchesToLexemes(suggestionItems, searchInput) {
-    const seen = new Set();
-    return suggestionItems.filter((item) => {
-        // Make sure not to exclude an exact match to searchInput.
-        if (seen.has(item.lexemeId) && item.word !== searchInput) {
-            return false;
-        } else {
-            seen.add(item.lexemeId);
-            return true;
-        }
-    });
 }

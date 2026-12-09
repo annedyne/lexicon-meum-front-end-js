@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { setSearchInputContext, clearSearchInput } from "@detail/detail-context.js";
 import { renderDeclensionTable } from "@detail/render-declension-table.js";
+import { SEARCH_MATCH_MODE } from "@utilities/constants.js";
 
 describe("renderDeclensionTable highlighting", () => {
     beforeEach(() => {
@@ -58,5 +59,20 @@ describe("renderDeclensionTable highlighting", () => {
         const markElement = cell.querySelector("mark.search-match");
         expect(markElement).not.toBeNull();
         expect(markElement.textContent).toBe("puēlla");
+    });
+
+    it("highlights the matched ending of every form that ends with the suffix", () => {
+        setSearchInputContext("ae", SEARCH_MATCH_MODE.SUFFIX);
+
+        const declensions = {
+            SINGULAR: { NOMINATIVE: "puella", GENITIVE: "puellae" },
+            PLURAL: { NOMINATIVE: "puellae", ACCUSATIVE: "puellas" },
+        };
+
+        renderDeclensionTable(declensions);
+
+        const marks = [...document.querySelectorAll("mark.search-match")];
+        expect(marks).toHaveLength(2);
+        expect(marks.every((mark) => mark.textContent === "ae")).toBe(true);
     });
 });

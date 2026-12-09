@@ -3,7 +3,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const getLexemeDetailUri = (lexemeId) => `${API_BASE_URL}/lexemes/${lexemeId}/detail`;
 
-export const SEARCH_URI = `${API_BASE_URL}/lexemes/autocomplete/`;
+export const SEARCH_URI = `${API_BASE_URL}/lexemes/autocomplete/rollup/`;
 export const PREFIX_URI = "prefix?prefix=";
 export const SUFFIX_URI = "suffix?suffix=";
 
@@ -34,7 +34,8 @@ export async function fetchWordDetailData(selectedForm, lexemeId) {
 }
 
 /**
- * Fetches auto-complete suggestions for word search input
+ * Fetches auto-complete suggestions for word search input.
+ * The rollup endpoints return one suggestion per lexeme.
  * @param query
  * @param isSuffixSearch
  * @returns {Promise<any>}
