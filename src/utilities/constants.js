@@ -3,6 +3,8 @@
 
 export const QUERY_CHAR_MIN = 1;
 export const AUTOCOMPLETE_DEBOUNCE_MS = 100;
+// Maximum number of lexemes shown in the autocomplete drop-down (sent to the API as `limit`)
+export const AUTOCOMPLETE_RESULT_LIMIT = 8;
 
 // How inflection-table forms are compared with the search text for highlighting
 export const SEARCH_MATCH_MODE = Object.freeze({

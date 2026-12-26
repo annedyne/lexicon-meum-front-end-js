@@ -1,11 +1,13 @@
+import { AUTOCOMPLETE_RESULT_LIMIT } from "@utilities/constants";
+
 // noinspection JSUnresolvedReference
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const getLexemeDetailUri = (lexemeId) => `${API_BASE_URL}/lexemes/${lexemeId}/detail`;
 
 export const SEARCH_URI = `${API_BASE_URL}/lexemes/autocomplete/rollup/`;
-export const PREFIX_URI = "prefix?prefix=";
-export const SUFFIX_URI = "suffix?suffix=";
+export const PREFIX_PATH = "prefix";
+export const SUFFIX_PATH = "suffix";
 
 /**
  * Fetches word details from the backend API.
@@ -35,14 +37,16 @@ export async function fetchWordDetailData(selectedForm, lexemeId) {
 
 /**
  * Fetches auto-complete suggestions for word search input.
- * The rollup endpoints return one suggestion per lexeme.
+ * The rollup endpoints return one suggestion per lexeme, up to `limit` lexemes.
  * @param query
  * @param isSuffixSearch
+ * @param {number} [limit=AUTOCOMPLETE_RESULT_LIMIT] - Maximum number of lexemes to return.
  * @returns {Promise<any>}
  */
-export async function fetchWordSuggestions(query, isSuffixSearch) {
-    const subAPI = isSuffixSearch ? SUFFIX_URI : PREFIX_URI;
-    const uri = SEARCH_URI + subAPI + encodeURIComponent(query);
+export async function fetchWordSuggestions(query, isSuffixSearch, limit = AUTOCOMPLETE_RESULT_LIMIT) {
+    const path = isSuffixSearch ? SUFFIX_PATH : PREFIX_PATH;
+    const queryParameters = new URLSearchParams({ [path]: query, limit: String(limit) });
+    const uri = `${SEARCH_URI}${path}?${queryParameters}`;
     try {
         const response = await fetch(uri);
         if (!response.ok) {

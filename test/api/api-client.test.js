@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { fetchWordDetailData, fetchWordSuggestions } from "@api";
+import { AUTOCOMPLETE_RESULT_LIMIT } from "@utilities/constants";
 
 function mockFetchOnce(response, isError = false) {
     globalThis.fetch = vi.fn().mockImplementationOnce(() =>
@@ -29,7 +30,9 @@ describe("fetchWordSuggestions", () => {
         mockFetchOnce({ ok: true, status: 200, json: [] });
         await fetchWordSuggestions("am", false);
         expect(globalThis.fetch).toHaveBeenCalledWith(
-            expect.stringMatching(/\/lexemes\/autocomplete\/rollup\/prefix\?prefix=am$/),
+            expect.stringMatching(
+                new RegExp(`/lexemes/autocomplete/rollup/prefix\\?prefix=am&limit=${AUTOCOMPLETE_RESULT_LIMIT}$`),
+            ),
         );
     });
 
@@ -37,8 +40,16 @@ describe("fetchWordSuggestions", () => {
         mockFetchOnce({ ok: true, status: 200, json: [] });
         await fetchWordSuggestions("is", true);
         expect(globalThis.fetch).toHaveBeenCalledWith(
-            expect.stringMatching(/\/lexemes\/autocomplete\/rollup\/suffix\?suffix=is$/),
+            expect.stringMatching(
+                new RegExp(`/lexemes/autocomplete/rollup/suffix\\?suffix=is&limit=${AUTOCOMPLETE_RESULT_LIMIT}$`),
+            ),
         );
+    });
+
+    it("sends an explicit limit when one is passed", async () => {
+        mockFetchOnce({ ok: true, status: 200, json: [] });
+        await fetchWordSuggestions("am", false, 5);
+        expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringMatching(/\?prefix=am&limit=5$/));
     });
 
     it("should throw an error if response is not ok", async () => {
