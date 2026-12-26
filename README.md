@@ -54,6 +54,12 @@ API base URL is set per environment via `VITE_API_BASE_URL` in root `.env` files
 
 - `.env.development` — `http://localhost:8085/api/v1` (used by `npm run dev`)
 - `.env.production` — `/api/v1` (used by `npm run build` / `preview`)
+- `.env.lan.local` — your machine's LAN address, e.g. `http://192.168.1.132:8085/api/v1`
+  (used by `npm run dev:lan`, which also exposes the dev server on the network for testing from a phone).
+  This file is git-ignored, so create it locally.
+
+Vite gives `.local` files priority over the shared ones, so avoid `.env.development.local`
+unless you want to override `npm run dev` itself.
 
 ---
 
