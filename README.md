@@ -31,8 +31,8 @@ This is the frontend only; it talks to a separate Spring Boot backend (see below
 1. Clone the repo
 2. Install dependencies: `npm install`
 3. Start the dev server: `npm run dev`
-4. Ensure the backend is running at the URL configured in `.env.development` (VITE_API_BASE_URL). By default:
-   `http://localhost:8085/api/v1`
+4. Ensure the backend is running at `http://localhost:8085`. The dev server proxies `/api` requests to it
+   (see Configuration).
 
 ---
 
@@ -49,17 +49,17 @@ Tests are located in the `test/` directory.
 
 ## Configuration
 
-API base URL is set per environment via `VITE_API_BASE_URL` in root `.env` files
-(loaded automatically by Vite based on mode):
+The front end calls the API at the relative path `/api/v1` (`VITE_API_BASE_URL` in `.env.development` and
+`.env.production`), so the page and the API always share one origin:
 
-- `.env.development` — `http://localhost:8085/api/v1` (used by `npm run dev`)
-- `.env.production` — `/api/v1` (used by `npm run build` / `preview`)
-- `.env.lan.local` — your machine's LAN address, e.g. `http://<your-lan-ip>:8085/api/v1`
-  (used by `npm run dev:lan`, which also exposes the dev server on the network for testing from a phone).
-  This file is git-ignored, so create it locally.
+- In production, nginx serves the built files and proxies `/api` to the backend.
+- In development, the Vite dev server proxies `/api` to the backend (`server.proxy` in `vite.config.js`). The
+  target defaults to `http://localhost:8085`. To use another backend, set `API_PROXY_TARGET`, either in the
+  environment or in a git-ignored `.env.development.local`.
 
-Vite gives `.local` files priority over the shared ones, so avoid `.env.development.local`
-unless you want to override `npm run dev` itself.
+`npm run dev:lan` runs the same dev server on port 8080 and exposes it on the local network, so you can test from
+a phone or tablet at `http://<your-lan-ip>:8080`. Anyone on the same network can reach it while it runs, so stop it
+when you're not testing on another device.
 
 ---
 
