@@ -100,9 +100,6 @@ wordLookupInput.addEventListener("input", async () => {
         // race condition tracking
         const requestId = ++currentRequestId;
 
-        // Clear while loading
-        wordSuggestionsBox.replaceChildren();
-
         // Capture once so the lookup and the detail highlighting agree even if the checkbox changes mid-request
         const suffixSearch = isSuffixSearch.checked;
         const result = await handleWordLookup(normalizedQuery, fetchWordSuggestions, suffixSearch);
@@ -207,6 +204,9 @@ export function renderWordSuggestionBox(preparedItems, wordSuggestionsBox, handl
     }
 
     wordSuggestionsBox.style.display = "block";
+
+    // Replace the previous list only now, so it stays visible while the new request loads
+    wordSuggestionsBox.replaceChildren();
 
     // Build the drop-down list
     for (const { word, lexemeId, display, highlight, showInflection } of preparedItems) {
