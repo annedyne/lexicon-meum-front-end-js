@@ -10,7 +10,7 @@
         "format:check": "prettier --check .",
         "lint": "eslint .",
         "dev": "vite",
-        "dev:lan": "vite --mode lan --host",
+        "dev:lan": "vite --host --port 8080",
         "build": "vite build",
         "preview": "vite preview",
         "test": "vitest"
